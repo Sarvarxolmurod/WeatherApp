@@ -28,6 +28,7 @@ class MainViewController: UIViewController  {
         setupCollectionView()
         collectionview.delegate = self
         collectionview.dataSource = self
+        mainView.searchBar.delegate = self
         setGradientColor()
       }
     override func viewDidLayoutSubviews() {
@@ -59,13 +60,16 @@ class MainViewController: UIViewController  {
 
     private func fetchWeather(){
         LocationManager.shared.requestUserLocation { [weak self] coordinate in
-            self?.viewModel.getWeather(lat: coordinate.latitude, lon: coordinate.longitude) {
-                self?.updateUI()
+            self?.viewModel.getWeather(lat: coordinate.latitude, lon: coordinate.longitude) { success in
+                if success {
+                    self?.updateUI()
+                }
             }
             
-            self?.viewModel.fetchHourlyWeather(lat: coordinate.latitude, lon: coordinate.longitude) {
-                self?.collectionview.reloadData()
-                
+            self?.viewModel.fetchHourlyWeather(lat: coordinate.latitude, lon: coordinate.longitude) { success in
+                if success {
+                    self?.collectionview.reloadData()
+                }
             }
         }
     }
@@ -125,4 +129,25 @@ extension MainViewController : UICollectionViewDelegate, UICollectionViewDataSou
         return cell
     }
 
+}
+
+extension MainViewController: UISearchBarDelegate {
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        guard let city = searchBar.text, !city.isEmpty else {
+            return
+        }
+
+        viewModel.getWeather(for: city) { [weak self] success in
+            if success {
+                self?.updateUI()
+                self?.collectionview.reloadData()
+            } else {
+                let alert = UIAlertController(title: "Error", message: "Could not find weather for this city.", preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: "OK", style: .default))
+                self?.present(alert, animated: true)
+            }
+        }
+
+        searchBar.resignFirstResponder()
+    }
 }

@@ -54,6 +54,38 @@ class NetworkManager {
         task.resume()
     }
     
+    func fetchWeather(for city: String, completion: @escaping (Result<WeatherResponse, Error>) -> Void) {
+        guard var urlComponents = URLComponents(string: url) else { return }
+
+        urlComponents.queryItems = [
+            URLQueryItem(name: "q", value: city),
+            URLQueryItem(name: "appid", value: apikey),
+            URLQueryItem(name: "units", value: "metric")
+        ]
+
+        guard let url = urlComponents.url else { return }
+
+        let task = URLSession.shared.dataTask(with: url) { data, response, error in
+            if let error = error {
+                completion(.failure(error))
+                return
+            }
+
+            guard let data = data else {
+                completion(.failure(NSError(domain: "Error", code: -10001, userInfo: nil)))
+                return
+            }
+
+            do {
+                let weatherData = try JSONDecoder().decode(WeatherResponse.self, from: data)
+                completion(.success(weatherData))
+            } catch {
+                completion(.failure(error))
+            }
+        }
+
+        task.resume()
+    }
     
     func fetchHourly(lat: Double, lon: Double, completion: @escaping (Result<[Hourly], Error>) -> Void) {
         let urlString = "https://api.openweathermap.org/data/2.5/forecast?lat=\(lat)&lon=\(lon)&appid=\(apikey)&units=metric"
