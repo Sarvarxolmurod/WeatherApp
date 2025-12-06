@@ -19,6 +19,7 @@ import UIKit
        let currentWetherIcon = UIImageView()
        let pressure = UILabel()
        let humidity = UILabel()
+       let searchBar = UISearchBar()
      
       private let ColorTop = CAGradientLayer()
             
@@ -52,7 +53,7 @@ import UIKit
         ColorTop.endPoint = CGPoint(x: 1, y: 1)
         layer.insertSublayer(ColorTop, at: 0)
           
-          [country, temperatureLabel, descLabel, city, tempMax, tempMin, currentWetherIcon, pressure, humidity].forEach { $0 .translatesAutoresizingMaskIntoConstraints = false
+          [country, temperatureLabel, descLabel, city, tempMax, tempMin, currentWetherIcon, pressure, humidity, searchBar].forEach { $0 .translatesAutoresizingMaskIntoConstraints = false
               addSubview($0)
           }
          
@@ -83,17 +84,28 @@ import UIKit
           humidity.numberOfLines = 2
           humidity.textAlignment = .center
           
+          searchBar.searchBarStyle = .minimal
+          searchBar.barTintColor = .white
+          searchBar.placeholder = "Search for a city"
+
+          if let textField = searchBar.value(forKey: "searchField") as? UITextField {
+              textField.textColor = .white
+          }
         
       }
      
      private  func addConstraint() {
          NSLayoutConstraint.activate([
 
+            searchBar.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor),
+            searchBar.leadingAnchor.constraint(equalTo: leadingAnchor),
+            searchBar.trailingAnchor.constraint(equalTo: trailingAnchor),
+
             city.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
-            city.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor, constant: -20),
+            city.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: 20),
             
             country.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -20),
-            country.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor, constant: -60),
+            country.centerYAnchor.constraint(equalTo: city.centerYAnchor),
             
             temperatureLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
             temperatureLabel.topAnchor.constraint(equalTo: city.bottomAnchor, constant: 10),
